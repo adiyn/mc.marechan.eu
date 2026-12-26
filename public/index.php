@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!preg_match('/^[a-zA-Z0-9_]{3,16}$/', $username)) {
             $whitelistError = 'invalid';
-        } elseif (containsSlur($username)) { // <-- replace with your actual function name in filter.php
+        } elseif (ContentFilter::hasSlurs($username)) {
             $whitelistError = 'blocked';
         } else {
             $ipHash = hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', IP_PEPPER);
