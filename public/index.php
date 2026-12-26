@@ -74,6 +74,16 @@ $strings = [
             'Press <code>V</code> in-game for voice chat',
         ],
         'switch_title'    => 'Passer en français',
+        'whitelist'         => 'whitelist',
+        'whitelist_btn'     => 'request to be whitelisted',
+        'whitelist_input'   => 'minecraft username',
+        'whitelist_sent'    => 'request sent',
+        'whitelist_invalid' => 'invalid username (3-16 chars, letters/numbers/_)',
+        'whitelist_empty'   => 'no requests yet',
+        'status_pending'    => 'pending',
+        'status_approved'   => 'approved',
+        'status_rejected'   => 'rejected',
+
     ],
     'fr' => [
         'tagline'         => "RPG Médiéval Fantaisie style vanilla",
@@ -99,6 +109,16 @@ $strings = [
             'Touche <code>V</code> en jeu pour le voice chat',
         ],
         'switch_title'    => 'Switch to English',
+        'whitelist'         => 'whitelist',
+        'whitelist_btn'     => 'demander la whitelist',
+        'whitelist_input'   => 'pseudo minecraft',
+        'whitelist_sent'    => 'demande envoyee',
+        'whitelist_invalid' => 'pseudo invalide (3-16 caracteres, lettres/chiffres/_)',
+        'whitelist_empty'   => 'aucune demande pour le moment',
+        'status_pending'    => 'en attente',
+        'status_approved'   => 'accepte',
+        'status_rejected'   => 'refuse',
+
     ],
 ];
 
