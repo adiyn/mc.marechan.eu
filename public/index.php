@@ -3,6 +3,33 @@ declare(strict_types=1);
 
 $config = require __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../src/minecraft/status.php';
+$pdo = require __DIR__ . '/../config/pdo.php';
+
+$whitelistError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mc_username'])) {
+    $username = trim((string) $_POST['mc_username']);
+
+    if (!preg_match('/^[a-zA-Z0-9_]{3,16}$/', $username)) {
+        $whitelistError = 'invalid';
+    } else {
+        $ipHash = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? '');
+        $stmt = $pdo->prepare(
+            'INSERT IGNORE INTO request_whitelist (req_ip_hash, req_username) VALUES (:ip_hash, :username)'
+        );
+        $stmt->execute([
+            'ip_hash'  => $ipHash,
+            'username' => $username,
+        ]);
+        header('Location: /?requested=1');
+        exit;
+    }
+}
+
+$whitelist = $pdo
+    ->query('SELECT req_username, req_status FROM request_whitelist ORDER BY req_id DESC')
+    ->fetchAll(PDO::FETCH_ASSOC);
+
 
 if (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'fr'], true)) {
     setcookie('mc_lang', $_GET['lang'], [
@@ -178,6 +205,40 @@ $stateLabel = !$status['available'] ? $t['unavailable'] : ($status['online'] ? $
           <li><?= $step ?></li>
         <?php endforeach; ?>
       </ol>
+    </section>
+
+    <section>
+      <h2><?= e($t['whitelist']) ?></h2>
+
+      <form method="post" action="/">
+        <input
+          type="text"
+          name="mc_username"
+          placeholder="<?= e($t['whitelist_input']) ?>"
+          maxlength="16"
+          required
+        >
+        <button class="link-btn" type="submit"><?= e($t['whitelist_btn']) ?></button>
+      </form>
+
+      <?php if ($whitelistError === 'invalid'): ?>
+        <p class="muted"><?= e($t['whitelist_invalid']) ?></p>
+      <?php elseif (isset($_GET['requested'])): ?>
+        <p class="muted"><?= e($t['whitelist_sent']) ?></p>
+      <?php endif; ?>
+
+      <?php if ($whitelist === []): ?>
+        <p class="muted"><?= e($t['whitelist_empty']) ?></p>
+      <?php else: ?>
+        <ul class="clean-list">
+          <?php foreach ($whitelist as $entry): ?>
+            <li>
+              <span><?= e($entry['req_username']) ?></span>
+              <span class="muted"> - <?= e($t['status_' . $entry['req_status']] ?? $entry['req_status']) ?></span>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
     </section>
   </main>
 
