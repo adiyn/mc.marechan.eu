@@ -1,0 +1,186 @@
+<?php
+declare(strict_types=1);
+
+$config = require __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../src/minecraft/status.php';
+
+if (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'fr'], true)) {
+    setcookie('mc_lang', $_GET['lang'], [
+        'expires'  => time() + 60 * 60 * 24 * 90,
+        'path'     => '/',
+        'samesite' => 'Lax',
+    ]);
+    header('Location: /');
+    exit;
+}
+
+$lang = ($_COOKIE['mc_lang'] ?? 'en') === 'fr' ? 'fr' : 'en';
+$nextLang = $lang === 'en' ? 'fr' : 'en';
+
+$host    = $config['server_host'];
+$version = $config['mc_version'];
+$status  = getMinecraftStatus($config);
+$players = $status['players'];
+
+$strings = [
+    'en' => [
+        'tagline'         => "Vanilla style Medieval Fantasy RPG ",
+        'online'          => 'online',
+        'offline'         => 'offline',
+        'unavailable'     => 'status unavailable',
+        'players'         => 'players',
+        'playing'         => 'playing',
+        'modpacks'        => 'modpacks',
+        'must_have_desc'  => 'required + fps mods',
+        'could_have_desc' => 'visuals, sounds & minimap (optional)',
+        'links'           => 'server & links',
+        'copy_ip'         => 'copy server ip',
+        'copied'          => 'copied!',
+        'copy_prompt'     => 'Copy server address:',
+        'map_desc'        => 'live world map',
+        'hub_desc'        => 'back to hub',
+        'setup'           => 'quick setup',
+        'setup_steps'     => [
+            "Install <strong>Fabric {$version}</strong>",
+            'Extract <strong>MUST HAVE</strong> into <code>mods/</code> and <code>resourcepacks/</code>',
+            'Add <strong>COULD HAVE</strong> if your PC can handle it',
+            'Press <code>V</code> in-game for voice chat',
+        ],
+        'switch_title'    => 'Passer en français',
+    ],
+    'fr' => [
+        'tagline'         => "RPG Médiéval Fantaisie style vanilla",
+        'online'          => 'en ligne',
+        'offline'         => 'hors ligne',
+        'unavailable'     => 'statut indisponible',
+        'players'         => 'joueurs',
+        'playing'         => 'en jeu',
+        'modpacks'        => 'modpacks',
+        'must_have_desc'  => 'obligatoire + mods fps',
+        'could_have_desc' => 'visuels, sons & minimap (optionnel)',
+        'links'           => 'serveur & liens',
+        'copy_ip'         => "copier l'ip du serveur",
+        'copied'          => 'copié !',
+        'copy_prompt'     => "Copie l'adresse du serveur :",
+        'map_desc'        => 'carte du monde en direct',
+        'hub_desc'        => 'retour au hub',
+        'setup'           => 'installation rapide',
+        'setup_steps'     => [
+            "Installe <strong>Fabric {$version}</strong>",
+            'Extrais <strong>MUST HAVE</strong> dans <code>mods/</code> et <code>resourcepacks/</code>',
+            'Ajoute <strong>COULD HAVE</strong> si ton PC suit',
+            'Touche <code>V</code> en jeu pour le voice chat',
+        ],
+        'switch_title'    => 'Switch to English',
+    ],
+];
+
+$t = $strings[$lang];
+
+$stateClass = !$status['available'] ? '' : ($status['online'] ? 'online' : 'offline');
+$stateLabel = !$status['available'] ? $t['unavailable'] : ($status['online'] ? $t['online'] : $t['offline']);
+?>
+<!DOCTYPE html>
+<html lang="<?= e($lang) ?>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[ <?= e($host) ?> ]</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+  <a class="lang-toggle" href="?lang=<?= e($nextLang) ?>" title="<?= e($t['switch_title']) ?>">
+    <?php if ($nextLang === 'fr'): ?>
+      <svg class="flag" viewBox="0 0 3 2" aria-hidden="true">
+        <rect width="1" height="2" fill="#002395"/>
+        <rect x="1" width="1" height="2" fill="#fff"/>
+        <rect x="2" width="1" height="2" fill="#ed2939"/>
+      </svg>
+      FR
+    <?php else: ?>
+      <svg class="flag" viewBox="0 0 60 30" aria-hidden="true">
+        <rect width="60" height="30" fill="#012169"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2.5"/>
+        <path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/>
+        <path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/>
+      </svg>
+      EN
+    <?php endif; ?>
+  </a>
+
+  <main>
+    <header>
+      <h1>[ <?= e($host) ?> ]</h1>
+      <p class="tagline"><?= e($t['tagline']) ?></p>
+
+      <div class="status-bar">
+        <span class="dot <?= e($stateClass) ?>"></span>
+        <span><?= e($stateLabel) ?></span>
+        <?php if ($status['online']): ?>
+          <span class="sep">|</span>
+          <span><?= e($t['players']) ?>: <?= $players['online'] ?>/<?= $players['max'] ?></span>
+        <?php endif; ?>
+        <span class="sep">|</span>
+        <span>fabric <?= e($version) ?></span>
+      </div>
+
+      <?php if ($players['list'] !== []): ?>
+        <p class="players-line">
+          <?= e($t['playing']) ?>: <span><?= e(implode(', ', $players['list'])) ?></span>
+        </p>
+      <?php endif; ?>
+    </header>
+
+    <section>
+      <h2><?= e($t['modpacks']) ?></h2>
+      <ul class="clean-list">
+        <li>
+          <a href="<?= e($config['must_have_url']) ?>" target="_blank" rel="noopener">MUST HAVE.zip</a>
+          <span class="muted"> - <?= e($t['must_have_desc']) ?></span>
+        </li>
+        <li>
+          <a href="<?= e($config['could_have_url']) ?>" target="_blank" rel="noopener">COULD HAVE.zip</a>
+          <span class="muted"> - <?= e($t['could_have_desc']) ?></span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><?= e($t['links']) ?></h2>
+      <ul class="clean-list">
+        <li>
+          <button
+            class="link-btn"
+            type="button"
+            data-copy-ip="<?= e($host) ?>"
+            data-copied="<?= e($t['copied']) ?>"
+            data-prompt="<?= e($t['copy_prompt']) ?>"
+          ><?= e($t['copy_ip']) ?></button>
+          <span class="muted"> - <?= e($host) ?></span>
+        </li>
+        <li>
+          <a href="<?= e($config['map_url']) ?>" target="_blank" rel="noopener">squaremap</a>
+          <span class="muted"> - <?= e($t['map_desc']) ?></span>
+        </li>
+        <li>
+          <a href="<?= e($config['hub_url']) ?>">marechan.eu</a>
+          <span class="muted"> - <?= e($t['hub_desc']) ?></span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><?= e($t['setup']) ?></h2>
+      <ol class="steps">
+        <?php foreach ($t['setup_steps'] as $step): ?>
+          <li><?= $step ?></li>
+        <?php endforeach; ?>
+      </ol>
+    </section>
+  </main>
+
+  <script src="/assets/script.js" defer></script>
+</body>
+</html>

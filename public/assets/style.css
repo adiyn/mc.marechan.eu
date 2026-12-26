@@ -1,0 +1,167 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 4rem 1.5rem;
+    background: #0a0a0c;
+    color: #eee;
+    font-family: monospace;
+    font-size: 16px;
+    line-height: 1.65;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+main {
+    width: 100%;
+    max-width: 620px;
+}
+
+a,
+.link-btn {
+    color: #ff3bb5;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+a:hover,
+.link-btn:hover {
+    color: #ff77cc;
+}
+
+h1 {
+    font-size: 1.9rem;
+    margin: 0 0 0.3rem;
+    color: #fff;
+}
+
+h2 {
+    font-size: 1.05rem;
+    margin: 2rem 0 0.6rem;
+    color: #fff;
+}
+
+.tagline {
+    margin: 0 0 1.2rem;
+    color: #999;
+    font-size: 0.92rem;
+}
+
+.muted {
+    color: #999;
+}
+
+.status-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.8rem;
+    background: #121216;
+    border: 1px solid #26262e;
+    font-size: 0.85rem;
+    color: #ccc;
+}
+
+.sep {
+    color: #444;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background: #666;
+    display: inline-block;
+}
+
+.dot.online {
+    background: #4ade80;
+}
+
+.dot.offline {
+    background: #ff3bb5;
+}
+
+.players-line {
+    margin: 0.6rem 0 0;
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.players-line span {
+    color: #eee;
+}
+
+.clean-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.clean-list li + li {
+    margin-top: 0.45rem;
+}
+
+.steps {
+    margin: 0;
+    padding-left: 1.3rem;
+    color: #bbb;
+    font-size: 0.92rem;
+}
+
+.steps li + li {
+    margin-top: 0.35rem;
+}
+
+.steps strong {
+    color: #fff;
+}
+
+.steps code {
+    color: #ff3bb5;
+    font-family: inherit;
+}
+
+/* bouton langue flottant */
+.lang-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.65rem;
+    background: #121216;
+    border: 1px solid #2c2c35;
+    color: #eee;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.lang-toggle:hover {
+    border-color: #ff3bb5;
+    color: #ff3bb5;
+}
+
+.flag {
+    width: 18px;
+    height: 12px;
+    display: block;
+}
+
+@media (max-width: 600px) {
+    body {
+        align-items: flex-start;
+        padding: 4.2rem 1.25rem 2.5rem;
+    }
+}
