@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (ContentFilter::hasSlurs($username)) {
             $whitelistError = 'blocked';
         } else {
-            $ipHash = hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', IP_PEPPER);
+            $ipHash = hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', $config['ip_pepper']);
             $stmt = $pdo->prepare(
                 'INSERT IGNORE INTO request_whitelist (req_ip_hash, req_username) VALUES (:ip_hash, :username)'
             );
