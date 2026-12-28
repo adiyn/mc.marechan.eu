@@ -1,4 +1,3 @@
-*/secrets.php*
-*/pdo.php*
-*/status-cache.json*
-
+**/secrets.php
+**/pdo.php
+**/status-cache*
